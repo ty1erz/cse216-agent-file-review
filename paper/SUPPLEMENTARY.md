@@ -72,7 +72,7 @@ See `paper/demo-video-script.md` for the shot list. Link: TODO
 
 ## 6. Formative session materials
 
-Protocol and consent form: paper appendices A and B. TODO: session notes.
+Protocol and consent form: paper appendices A and B. Facilitator notes: `paper/session-notes.pdf`.
 
 ## 7. AI chat logs
 
