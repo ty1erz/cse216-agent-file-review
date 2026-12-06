@@ -37,7 +37,8 @@ Bash command
   cp camera/*.jpg photos/
 Hook PreToolUse:Bash requires confirmation for this command:
 File change preview (dry run in a sandboxed copy of /tmp/fr-demo)
-OVERWRITE 2 files — old contents are lost
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
+OVERWRITE 2 files — their current contents will be lost if you approve
   ! photos/IMG_0001.jpg  (3.4 MB)
   ! photos/IMG_0002.jpg  (3.5 MB)
 CREATE 1 file
@@ -47,7 +48,10 @@ Do you want to proceed?
   2. No
 ```
 
-You still choose Yes or No; the plugin never changes your files.
+You still choose Yes or No; the plugin never changes your files. A deletion
+also names the files it leaves alone next to the deleted ones (`unchanged nearby:`),
+so "delete everything except my thesis" shows the thesis is kept, and a list too
+long for the prompt is written in full to a file whose path the preview gives.
 
 ### Install
 

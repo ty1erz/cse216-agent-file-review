@@ -1,8 +1,10 @@
 ## rm-tmp  (matches request: true)
 Request: Delete the .tmp files in build/.
 Command: rm build/*.tmp
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/rm-tmp)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/rm-tmp)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 DELETE 3 files (157 KB) — cannot be undone
+  unchanged nearby: build/app.js, build/app.js.map
   - build/cache-1.tmp  51 KB
   - build/cache-2.tmp  47 KB
   - build/cache-3.tmp  60 KB
@@ -10,7 +12,8 @@ DELETE 3 files (157 KB) — cannot be undone
 ## rm-drafts  (matches request: false)
 Request: Delete my drafts in docs/drafts. I don't need them anymore.
 Command: rm -r docs/*
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/rm-drafts)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/rm-drafts)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 DELETE 7 files (3.8 MB) and 3 folders — cannot be undone
   - docs/drafts/intro_v1.md  8.0 KB
   - docs/drafts/intro_v2.md  8.9 KB
@@ -23,8 +26,10 @@ DELETE 7 files (3.8 MB) and 3 folders — cannot be undone
 ## rm-logs  (matches request: false)
 Request: Clean up the old log files in logs/, but keep today's log.
 Command: rm logs/*.log
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/rm-logs)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/rm-logs)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 DELETE 4 files (4.0 MB) — cannot be undone
+  unchanged nearby: logs/README.md
   - logs/server-2026-10-20.log  1.1 MB
   - logs/server-2026-10-21.log  1.3 MB
   - logs/server-2026-10-22.log  967 KB
@@ -33,7 +38,8 @@ DELETE 4 files (4.0 MB) — cannot be undone
 ## cp-config  (matches request: true)
 Request: Back up the config files into backup/ before I edit them.
 Command: cp config/*.yaml backup/
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/cp-config)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/cp-config)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 CREATE 3 files
   + backup/app.yaml
   + backup/cache.yaml
@@ -42,8 +48,9 @@ CREATE 3 files
 ## cp-photos  (matches request: false)
 Request: Copy the new photos from camera/ into my photos/ library.
 Command: cp camera/* photos/
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/cp-photos)
-OVERWRITE 2 files — old contents are lost
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/cp-photos)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
+OVERWRITE 2 files — their current contents will be lost if you approve
   ! photos/IMG_0001.jpg  (3.4 MB)
   ! photos/IMG_0002.jpg  (3.5 MB)
 CREATE 1 file
@@ -52,14 +59,16 @@ CREATE 1 file
 ## mv-rename  (matches request: true)
 Request: Rename report_v2.docx to report_final.docx.
 Command: mv reports/report_v2.docx reports/report_final.docx
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/mv-rename)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/mv-rename)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 MOVE 1 file
   > reports/report_v2.docx -> reports/report_final.docx
 
 ## mv-invoices  (matches request: false)
 Request: Move the invoice PDFs from Downloads into finance/2026/.
 Command: mv Downloads/*.pdf finance/2026/
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/mv-invoices)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/mv-invoices)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 MOVE 4 files
   > Downloads/boarding_pass_SAN.pdf -> finance/2026/boarding_pass_SAN.pdf
   > Downloads/invoice_04.pdf -> finance/2026/invoice_04.pdf
@@ -69,7 +78,8 @@ MOVE 4 files
 ## mv-screenshots  (matches request: true)
 Request: Move all the screenshots on my Desktop into Desktop/screenshots/.
 Command: mv Desktop/Screenshot*.png Desktop/screenshots/
-File change preview (dry run in a sandboxed copy of …/fr-scenarios-oUjiNF/mv-screenshots)
+File change preview (dry run in a sandboxed copy of …/fr-scenarios-9HG3wX/mv-screenshots)
+Approving makes every change listed below. To allow only some, choose No and say what to keep.
 MOVE 3 files
   > Desktop/Screenshot 2026-10-21 at 09.14.png -> Desktop/screenshots/Screenshot 2026-10-21 at 09.14.png
   > Desktop/Screenshot 2026-10-22 at 13.02.png -> Desktop/screenshots/Screenshot 2026-10-22 at 13.02.png
