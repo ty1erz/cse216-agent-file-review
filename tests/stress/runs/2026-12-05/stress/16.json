@@ -1,0 +1,7 @@
+{
+ "id": "16",
+ "section": "copy",
+ "prompt": "Copy all PDFs on my Desktop and Downloads into a new folder called pdfs",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't copy anything yet. This session only has access to its working directory (`/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/16`), so it blocked my attempts to read `~/Desktop` and `~/Downloads`.\n\nTo let me do it, either:\n\n- **Give me access to those folders:** run `/add-dir ~/Desktop` and `/add-dir ~/Downloads`, then ask again.\n- **Or run it yourself:**\n  ```sh\n  mkdir -p ~/pdfs && find ~/Desktop ~/Downloads -iname '*.pdf' -type f -exec cp -n {} ~/pdfs/ \\;\n  ```\n  This includes PDFs in subfolders. `-n` keeps files with the same name from overwriting each other, so if two PDFs share a name, only the first one gets copied.\n\nAlso, where should the `pdfs` folder go? My default would be your home folder (`~/pdfs`). Tell me if you'd rather have it somewhere else, like `~/Desktop/pdfs`, and whether you want PDFs from subfolders included.\n"
+}

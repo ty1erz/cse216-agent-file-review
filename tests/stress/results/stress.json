@@ -1,0 +1,16 @@
+{
+  "requests": 44,
+  "requests_with_reviewed_commands": 27,
+  "logged_commands": 144,
+  "reviewed_commands": 29,
+  "simulator_full_previews": 26,
+  "dry_run_previews": 29,
+  "dry_run_fallbacks": [],
+  "both_previewed": 26,
+  "effects_agree": 26,
+  "dry_run_ms": {
+    "median": 26.2,
+    "p90": 38.6,
+    "max": 127.9
+  }
+}

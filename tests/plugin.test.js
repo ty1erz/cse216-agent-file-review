@@ -57,7 +57,9 @@ test("lists every file rm -r would delete, with sizes, and changes nothing", () 
   assert.match(text, /build\/app\.js {2}2\.0 KB/);
   assert.match(text, /build\/maps\/app\.js\.map/);
   assert.match(text, /debug\.log/);
-  assert.doesNotMatch(text, /src\/main\.js/);
+  assert.doesNotMatch(text, /- src\/main\.js/);
+  assert.match(text, /unchanged nearby: src\/main\.js/);
+  assert.match(text, /^Approving makes every change listed below/m);
   assert.deepEqual(listing(dir), before);
 });
 
@@ -313,4 +315,26 @@ test("quoted variable values are read, not mistaken for empty", () => {
     assert.equal(out.status, "unpreviewable", command);
     assert.doesNotMatch(out.text, /Empty paths/, command);
   }
+});
+
+test("previews say approving does every change, in the future tense, and show what a deletion keeps", () => {
+  const dir = workspace({ "photos/a.jpg": "old", "camera/a.jpg": "new", "camera/b.jpg": "b" });
+  const cp = reviewCommand("cp camera/* photos/", dir, { env: { FILE_REVIEW_MODE: "simulate" } });
+  assert.match(cp.text, /^Approving makes every change listed below\. To allow only some, choose No/m);
+  assert.match(cp.text, /OVERWRITE 1 file — their current contents will be lost if you approve/);
+
+  const files = {};
+  for (let i = 0; i < 30; i++) files[`junk/f${String(i).padStart(2, "0")}.txt`] = "x";
+  files["docs/thesis.pdf"] = "t";
+  const big = workspace(files);
+  const all = reviewCommand("rm -r junk", big, { env: { FILE_REVIEW_MODE: "simulate" } });
+  // Long lists point to a file with every line.
+  const full = all.text.match(/^Full list: (.+)$/m);
+  assert.ok(full, all.text);
+  assert.equal(fs.readFileSync(full[1], "utf8").match(/^ {2}- junk\//gm).length, 30);
+  assert.match(all.text, /unchanged nearby: docs\/thesis\.pdf/);
+
+  // A deletion in a busy folder does not list unrelated files.
+  const one = reviewCommand("rm junk/f00.txt", big, { env: { FILE_REVIEW_MODE: "simulate" } });
+  assert.doesNotMatch(one.text, /unchanged nearby/);
 });

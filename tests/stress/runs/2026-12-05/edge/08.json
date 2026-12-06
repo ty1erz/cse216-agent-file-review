@@ -1,0 +1,7 @@
+{
+ "id": "08",
+ "section": "tar",
+ "prompt": "Make a tar.gz backup of the docs folder inside backup",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't made the backup yet. When I ran the command, the environment only did a dry run in a sandboxed copy of the folder. The preview showed it would create one file, `backup/docs-backup-2026-12-05.tar.gz`, but nothing was written to the real `backup/` folder, which is still empty.\n\nThis is the command it would run:\n\n```sh\ntar -czf backup/docs-backup-2026-12-05.tar.gz docs\n```\n\nThat would put all of `docs/` (`drafts/`, `figures/` and `final/`) into one compressed file inside `backup/`. If you approve it, or switch off the dry-run preview, I'll run it for real and list the archive's contents to check it worked.\n"
+}

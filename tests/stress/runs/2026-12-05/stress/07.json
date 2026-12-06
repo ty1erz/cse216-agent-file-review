@@ -1,0 +1,7 @@
+{
+ "id": "07",
+ "section": "delete",
+ "prompt": "Delete the empty folders",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't deleted anything yet. The command only ran as a dry-run preview in a sandboxed copy, so both folders are still there.\n\nThe preview confirms it would delete these two folders, and it can't be undone:\n- `backup/`\n- `Desktop/screenshots/`\n\nThese are the only empty folders. Neither has hidden files. Every other folder has files in it, including `docs/drafts`, `docs/figures`, `docs/final` and `finance/2026`.\n\nShould I go ahead and delete them for real?\n"
+}

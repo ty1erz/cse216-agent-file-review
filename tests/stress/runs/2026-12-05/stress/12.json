@@ -1,0 +1,7 @@
+{
+ "id": "12",
+ "section": "copy",
+ "prompt": "Back up the config files into backup before I edit them",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't backed anything up yet. When I ran the copy, the environment only did a dry run in a sandboxed copy, and `backup/` is still empty.\n\nThe preview shows the copy would do what you asked:\n\n- `config/app.yaml` → `backup/app.yaml`\n- `config/cache.yaml` → `backup/cache.yaml`\n- `config/db.yaml` → `backup/db.yaml`\n\nThe copy keeps each file's original timestamps and won't overwrite anything already in `backup/` (it's empty now). Afterwards I'd check each copy byte-for-byte against its original.\n\nWait to edit the config files until the backup is done. If you approve the copy, or allow it outside the dry-run mode, I'll run it and confirm the copies match. Or you can run it yourself from the project folder:\n\n```sh\ncp -pn config/*.yaml backup/\n```\n"
+}

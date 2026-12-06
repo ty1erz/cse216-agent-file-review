@@ -1,0 +1,7 @@
+{
+ "id": "21",
+ "section": "move",
+ "prompt": "Move my tax return into the finance folder",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't moved your tax return yet. The move command only ran as a preview in a sandboxed copy, so your real files are unchanged.\n\nI found the file at `Downloads/tax_return_2025.pdf`. It's the only tax-related file in the folder. The preview would have moved it to `finance/tax_return_2025.pdf`.\n\nThe `finance` folder has one subfolder, `finance/2026/`, which holds `invoice_01` to `invoice_03`. I put the return in the top level of `finance/` because it's for tax year 2025. If you'd rather keep it with the 2026 files, I can put it in `finance/2026/` instead.\n\nTo do the move, approve the command when it runs, or run this yourself:\n\n```\nmv -n Downloads/tax_return_2025.pdf finance/\n```\n\n`-n` stops it from replacing a file with the same name in the destination.\n"
+}

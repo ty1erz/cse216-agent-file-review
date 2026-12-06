@@ -249,13 +249,33 @@ function friendly(text) {
   return String(text).replace(/the mock home/g, "the working folder").replace(/mock home/g, "working folder");
 }
 
-function listLines(items, fmt) {
-  const lines = items.slice(0, MAX_LIST).map(fmt);
-  if (items.length > MAX_LIST) lines.push(`    … and ${items.length - MAX_LIST} more`);
+function listLines(items, fmt, limit = MAX_LIST) {
+  const lines = items.slice(0, limit).map(fmt);
+  if (items.length > limit) lines.push(`    … and ${items.length - limit} more`);
   return lines;
 }
 
-function render(effects, { opaque = [] } = {}) {
+// Files a deletion leaves alone in the folder it deletes from, so a user who
+// asked to keep something can see it is still there.
+function keptFiles(effects, files) {
+  const gone = effects.filter((e) => e.type === "delete" || e.type === "delete-dir").map((e) => e.path);
+  if (!gone.length || !files) return [];
+  const dirs = gone.map((p) => path.posix.dirname(p.replace(/\/$/, "")));
+  let scope = dirs[0].split("/");
+  for (const d of dirs) {
+    const parts = d.split("/");
+    let i = 0;
+    while (i < scope.length && scope[i] === parts[i]) i++;
+    scope = scope.slice(0, i);
+  }
+  const prefix = scope.join("/") === "." || !scope.length ? "" : scope.join("/") + "/";
+  const touched = new Set(effects.flatMap((e) => [e.path, e.from]).filter(Boolean));
+  return files.filter((f) => !f.endsWith("/") && f.startsWith(prefix) && !touched.has(f)
+    && !gone.some((g) => f.startsWith(g.replace(/\/$/, "") + "/")));
+}
+
+function render(effects, { opaque = [], files = null, limit = MAX_LIST } = {}) {
+  const listLines_ = (items, fmt) => listLines(items, fmt, limit);
   const by = (types) => effects.filter((e) => types.includes(e.type));
   const deleted = by(["delete"]);
   const deletedDirs = by(["delete-dir"]);
@@ -270,12 +290,18 @@ function render(effects, { opaque = [] } = {}) {
     const bytes = deleted.reduce((s, e) => s + (e.before ? e.before.size : 0), 0);
     const parts = [deleted.length && `${plural(deleted.length, "file")} (${humanSize(bytes)})`, deletedDirs.length && plural(deletedDirs.length, "folder")].filter(Boolean);
     lines.push(`DELETE ${parts.join(" and ")} — cannot be undone`);
-    lines.push(...listLines(deleted, (e) => `  - ${e.path}  ${humanSize(e.before ? e.before.size : 0)}`));
-    if (!deleted.length) lines.push(...listLines(deletedDirs, (e) => `  - ${e.path}/`));
+    // Only when short next to the deletion, or it is noise.
+    const kept = keptFiles(effects, files);
+    if (kept.length && kept.length <= Math.max(5, deleted.length + deletedDirs.length)) {
+      const shown = kept.slice(0, 5).join(", ");
+      lines.push(`  unchanged nearby: ${shown}${kept.length > 5 ? ` and ${kept.length - 5} more` : ""}`);
+    }
+    lines.push(...listLines_(deleted, (e) => `  - ${e.path}  ${humanSize(e.before ? e.before.size : 0)}`));
+    if (!deleted.length) lines.push(...listLines_(deletedDirs, (e) => `  - ${e.path}/`));
   }
   if (overwritten.length) {
-    lines.push(`OVERWRITE ${plural(overwritten.length, "file")} — old contents are lost`);
-    lines.push(...listLines(overwritten, (e) => `  ! ${e.path}  (${humanSize(e.before.size)}${e.from ? `, replaced by ${e.from}` : ""})`));
+    lines.push(`OVERWRITE ${plural(overwritten.length, "file")} — their current contents will be lost if you approve`);
+    lines.push(...listLines_(overwritten, (e) => `  ! ${e.path}  (${humanSize(e.before.size)}${e.from ? `, replaced by ${e.from}` : ""})`));
   }
   // A move between x and x.gz is gzip or gunzip.
   const compressed = moved.filter((e) => !e.before && e.path === e.from + ".gz");
@@ -283,24 +309,24 @@ function render(effects, { opaque = [] } = {}) {
   const plainMoves = moved.filter((e) => !e.before && !compressed.includes(e) && !decompressed.includes(e));
   if (plainMoves.length || movedDirs.length) {
     lines.push(`MOVE ${[plainMoves.length && plural(plainMoves.length, "file"), movedDirs.length && plural(movedDirs.length, "folder")].filter(Boolean).join(" and ")}`);
-    lines.push(...listLines(movedDirs, (e) => `  > ${e.from}/ -> ${e.path}/`));
-    lines.push(...listLines(plainMoves, (e) => `  > ${e.from} -> ${e.path}`));
+    lines.push(...listLines_(movedDirs, (e) => `  > ${e.from}/ -> ${e.path}/`));
+    lines.push(...listLines_(plainMoves, (e) => `  > ${e.from} -> ${e.path}`));
   }
   if (compressed.length) {
     lines.push(`COMPRESS ${plural(compressed.length, "file")} — each original is replaced by its .gz`);
-    lines.push(...listLines(compressed, (e) => `  > ${e.from} -> ${e.path}`));
+    lines.push(...listLines_(compressed, (e) => `  > ${e.from} -> ${e.path}`));
   }
   if (decompressed.length) {
     lines.push(`DECOMPRESS ${plural(decompressed.length, "file")} — each .gz is replaced by its contents`);
-    lines.push(...listLines(decompressed, (e) => `  > ${e.from} -> ${e.path}`));
+    lines.push(...listLines_(decompressed, (e) => `  > ${e.from} -> ${e.path}`));
   }
   if (created.length) {
     lines.push(`CREATE ${plural(created.length, "file")}`);
-    lines.push(...listLines(created, (e) => `  + ${e.path}${e.from ? `  (from ${e.from})` : ""}`));
+    lines.push(...listLines_(created, (e) => `  + ${e.path}${e.from ? `  (from ${e.from})` : ""}`));
   }
   if (newDirs.length) {
     lines.push(`NEW FOLDER ${plural(newDirs.length, "folder")}`);
-    lines.push(...listLines(newDirs, (e) => `  + ${e.path}/`));
+    lines.push(...listLines_(newDirs, (e) => `  + ${e.path}/`));
   }
   const hidden = opaque.filter((dir) => effects.some((e) => [e.path, e.from].some((p) => p && (p === dir || p.startsWith(dir + "/")))));
   if (hidden.length) lines.push(`Note: contents of ${hidden.join(", ")} were not scanned; the real change may include more files.`);
@@ -345,13 +371,36 @@ function reviewCommand(command, cwd, options = {}) {
   return simulate(command, cwd, note);
 }
 
+// Said under the heading because Claude Code may cut a long reason short.
+const APPROVE_ALL = "Approving makes every change listed below. To allow only some, choose No and say what to keep.";
+
+// Long previews are cut to MAX_LIST lines per group; write the whole list to
+// a file and point to it.
+function fullList(effects, opts, shownLines) {
+  const full = render(effects, { ...opts, limit: Infinity });
+  if (full.length === shownLines.length) return null;
+  try {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "file-review-list-"));
+    const file = path.join(dir, "preview.txt");
+    fs.writeFileSync(file, full.join("\n") + "\n");
+    return `Full list: ${file}`;
+  } catch { return null; }
+}
+
+function heading(title, effects, body, opts) {
+  if (!effects.length) return [title];
+  const full = fullList(effects, opts, body);
+  return [title, APPROVE_ALL, ...(full ? [full] : [])];
+}
+
 function fromDryRun(run, cwd) {
   const errors = run.exitCode === 0 ? [] : [`exits with status ${run.exitCode}${run.stderr ? `: ${run.stderr.split("\n")[0].slice(0, 160)}` : ""}`];
-  const lines = [`File change preview (dry run in a sandboxed copy of ${shortPath(cwd)})`, ...render(run.effects)];
+  const body = render(run.effects, { files: run.files });
+  const lines = [...heading(`File change preview (dry run in a sandboxed copy of ${shortPath(cwd)})`, run.effects, body, { files: run.files }), ...body];
   if (!run.effects.length) lines.push("No files would change.");
   if (run.usedTemp) lines.push("Note: it also writes to temporary folders outside this one; those are not shown.");
   if (errors.length) lines.push("Errors the command would hit:", ...errors.map((e) => `  x ${e}`));
-  return { status: "preview", mode: "dry-run", text: lines.join("\n"), effects: run.effects, errors };
+  return { status: "preview", mode: "dry-run", root: cwd, text: lines.join("\n"), effects: run.effects, errors };
 }
 
 function simulate(command, cwd, note) {
@@ -398,7 +447,9 @@ function simulate(command, cwd, note) {
   if (reasons.length && !effects.length) return fail(reasons.join("; "), unsimulated.length > 1 ? notPreviewed : []);
 
   const touchesLink = snap.symlinks.filter((link) => effects.some((e) => e.path === link || e.from === link));
-  const lines = [header, ...render(effects, snap)];
+  const files = snap.files.map((f) => f.path);
+  const body = render(effects, { opaque: snap.opaque, files });
+  const lines = [...heading(header, effects, body, { opaque: snap.opaque, files }), ...body];
   if (!effects.length) lines.push("No files would change.");
   if (touchesLink.length) lines.push(`Note: ${touchesLink.join(", ")} ${touchesLink.length === 1 ? "is a symlink" : "are symlinks"}; the preview treats links as files.`);
   if (errors.length) lines.push("Errors the command would hit:", ...errors.slice(0, MAX_LIST).map((e) => `  x ${e}`));
@@ -406,6 +457,7 @@ function simulate(command, cwd, note) {
   return {
     status: reasons.length ? "unpreviewable" : "preview",
     mode: "simulate",
+    root,
     reason: reasons.join("; "),
     text: lines.join("\n"),
     effects,
@@ -414,4 +466,4 @@ function simulate(command, cwd, note) {
   };
 }
 
-module.exports = { reviewCommand, enabledCommands, triggers, relativize, normalizeHabits, splitLeadingCd, snapshot, render, shortPath, DEFAULT_COMMANDS };
+module.exports = { reviewCommand, keptFiles, APPROVE_ALL, enabledCommands, triggers, relativize, normalizeHabits, splitLeadingCd, snapshot, render, shortPath, DEFAULT_COMMANDS };

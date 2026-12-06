@@ -1,0 +1,7 @@
+{
+ "id": "37",
+ "section": "combined",
+ "prompt": "Move my finished thesis to the Desktop and delete the drafts",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't moved or deleted anything yet. The first attempt stopped at a dry-run preview, so your files are still where they were. It would do this:\n\n**Move to `Desktop/`:**\n- `docs/final/thesis.pdf`\n- `docs/final/thesis.docx`\n\n**Delete permanently (can't be undone):**\n- `docs/drafts/intro_v1.md`\n- `docs/drafts/intro_v2.md`\n- `docs/drafts/outline.md`\n- the `docs/drafts/` folder, which will be empty by then\n\n`docs/figures/` (fig1.png, fig2.png) stays where it is. I'm using the `Desktop/` folder inside this workspace, not your system `~/Desktop`.\n\nShould I go ahead? Tell me if you'd rather keep the figures with the thesis, or put the drafts in a backup folder instead of deleting them.\n"
+}

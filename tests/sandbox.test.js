@@ -65,7 +65,8 @@ darwin("a dry run previews commands the simulator cannot, and never touches the 
   // Depends on file contents: only a real run knows which file matches.
   const grep = reviewCommand("grep -L TODO *.txt | xargs rm", dir);
   assert.match(grep.text, /- old\.txt/);
-  assert.doesNotMatch(grep.text, /notes\.txt/);
+  assert.doesNotMatch(grep.text, /- notes\.txt/);
+  assert.match(grep.text, /unchanged nearby: .*notes\.txt/);
 
   const loop = reviewCommand('for f in logs/*.log; do mv "$f" "$(echo "$f" | sed s/log$/txt/)"; done', dir);
   assert.match(loop.text, /logs\/a\.log -> logs\/a\.txt/);

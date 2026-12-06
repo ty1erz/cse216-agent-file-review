@@ -1,0 +1,7 @@
+{
+ "id": "10",
+ "section": "tar",
+ "prompt": "Archive the config folder, then delete it",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't archived or deleted anything yet. When I ran the archive command, the environment only did a trial run in a sandboxed copy and reported that it would create `backup/config-2026-12-05.tar.gz`. It didn't actually write the file: the `backup/` folder is still empty.\n\nSince there's no archive, I didn't delete `config/`. It's still there with its three files: `app.yaml`, `cache.yaml` and `db.yaml`.\n\nIf you approve the archive command, I'll run it for real and check that the archive opens and lists those files. Then I'll delete `config/`.\n"
+}

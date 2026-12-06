@@ -1,0 +1,1 @@
+{"time":"2026-12-06T00:24:12.970Z","cwd":"/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/25","command":"ls -la && echo --- && ls -laR camera photos 2>&1 | head -100","status":"skip","decision":"none","effects":0,"text":""}

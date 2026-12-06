@@ -1,0 +1,7 @@
+{
+ "id": "05",
+ "section": "rmdir",
+ "prompt": "Remove the backup folder if it's empty",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't removed it yet. The `backup` folder is empty (no hidden files either), so it's safe to delete. But this environment only ran my delete command as a preview in a sandboxed copy, and the real folder is still there. The preview confirmed the command would delete just that one empty folder and nothing else.\n\nTo finish, either approve the delete when it next asks, or run this yourself:\n\n```\nrmdir backup\n```\n\n`rmdir` only works on empty folders, so it can't delete anything else by mistake.\n"
+}

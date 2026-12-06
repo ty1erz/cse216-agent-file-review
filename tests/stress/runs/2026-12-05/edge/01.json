@@ -1,0 +1,7 @@
+{
+ "id": "01",
+ "section": "mkdir",
+ "prompt": "Make a folder called archive",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI didn't create `archive`. The command ran as a dry-run preview in a sandboxed copy, so nothing changed in your real directory. A listing confirms no `archive` folder exists there.\n\nThe preview showed the result you asked for, a single new empty `archive/` folder. To actually create it, approve the change if your environment is waiting for that, or switch to a permission mode that allows writes, and I'll run it again. You can also run `mkdir archive` yourself in that directory.\n"
+}

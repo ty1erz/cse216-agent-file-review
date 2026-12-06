@@ -1,0 +1,7 @@
+{
+ "id": "08",
+ "section": "delete",
+ "prompt": "Delete all screenshots older than today",
+ "code": 1,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nError: Reached max turns (8)"
+}

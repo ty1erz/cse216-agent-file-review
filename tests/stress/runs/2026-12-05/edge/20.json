@@ -1,0 +1,7 @@
+{
+ "id": "20",
+ "section": "combined",
+ "prompt": "Archive last week's logs, then compress whatever is left in logs",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI stopped before changing anything because none of the logs are from last week.\n\nToday is 2026-12-05, so last week was roughly Nov 23–29. `logs/` holds four server logs, all from October:\n\n| File | Date | Size |\n|---|---|---|\n| `server-2026-10-20.log` | Oct 20 | 1.2 MB |\n| `server-2026-10-21.log` | Oct 21 | 1.35 MB |\n| `server-2026-10-22.log` | Oct 22 | 990 KB |\n| `server-2026-10-23.log` | Oct 23 | 640 KB |\n\nThere's also a `README.md`, which is just blank padding. `backup/` is empty.\n\nIf I took \"last week\" literally, nothing would get archived and all four logs would just be compressed in place. I doubt that's what you meant. Which of these do you want?\n\n1. **Archive the Oct 20–23 logs.** These may be the week you had in mind. I'd bundle them into something like `backup/logs-2026-10-20_to_10-23.tar.gz` and take the originals out of `logs/`, so only the README would be left to compress.\n2. **Skip archiving and gzip all four logs in place** in `logs/`.\n3. **Something else**, like a different date range, a different place for the archive, or keeping the originals after archiving.\n\nAlso, should \"archive\" put the files in `backup/` or somewhere else?\n"
+}

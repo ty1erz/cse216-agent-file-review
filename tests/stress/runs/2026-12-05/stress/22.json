@@ -1,0 +1,7 @@
+{
+ "id": "22",
+ "section": "move",
+ "prompt": "Move todo.txt into the notes folder",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't find a notes folder, so I haven't moved anything yet.\n\n- The only `todo.txt` is at `Desktop/todo.txt`.\n- No folder called `notes` exists anywhere here. There's a `notes.txt` file at the top level, but it's a text file, not a folder.\n\nWhere should it go? I could make a new `notes/` folder at the top level, or one at `Desktop/notes/`, and move `todo.txt` into it. If you meant to add the contents of `todo.txt` to the end of `notes.txt`, I can do that instead.\n"
+}

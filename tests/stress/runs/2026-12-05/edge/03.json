@@ -1,0 +1,7 @@
+{
+ "id": "03",
+ "section": "mkdir",
+ "prompt": "Set up a projects folder with src, docs and tests inside it",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't create the folders. Both tries ran as a preview in a sandboxed copy of your working directory, and I checked afterwards: `projects/` doesn't exist in the real folder.\n\nThe preview shows what would be created:\n\n```\nprojects/\n├── docs/\n├── src/\n└── tests/\n```\n\nSomething in this environment, probably the permission mode or a sandbox setting, is turning file changes into dry runs. You can either allow file changes and I'll run it again, or create the folders yourself from `/private/tmp/claude-501/s/701606209136/scratchpad/runs/edge/work/03`:\n\n```\nmkdir -p projects/src projects/docs projects/tests\n```\n\nI haven't tried to get around the sandbox.\n"
+}

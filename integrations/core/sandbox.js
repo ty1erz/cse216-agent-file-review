@@ -188,7 +188,8 @@ function dryRun(command, root, workdir = root) {
     if (run.signal === "SIGKILL" || run.status === 137) return { ok: false, reason: "the command writes outside the working folder" };
     if (/Could not resolve host|nodename nor servname|Network is unreachable/.test(stderr)) return { ok: false, reason: "the command needs the network" };
 
-    return { ok: true, effects: diff(before, walk(clone)), exitCode: run.status, stderr: stderr.trim(), usedTemp: shadowed.used };
+    const files = [...before].filter(([, e]) => !e.dir).map(([p]) => p);
+    return { ok: true, effects: diff(before, walk(clone)), files, exitCode: run.status, stderr: stderr.trim(), usedTemp: shadowed.used };
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

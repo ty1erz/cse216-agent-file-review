@@ -1,0 +1,1 @@
+{"time":"2026-12-06T00:27:06.376Z","cwd":"/private/tmp/claude-501/s/701606209136/scratchpad/runs/edge/work/20","command":"ls -la && ls -laT logs 2>/dev/null; find . -maxdepth 3 | head -100","status":"skip","decision":"none","effects":0,"text":""}

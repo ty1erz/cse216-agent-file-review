@@ -1,0 +1,7 @@
+{
+ "id": "02",
+ "section": "mkdir",
+ "prompt": "Create folders for 2025 and 2026 under photos",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't created the folders yet. The `mkdir` command ran as a dry run in a sandboxed copy of the directory, so nothing changed in the real `photos` folder. The preview showed the planned result:\n\n```\n+ photos/2025/\n+ photos/2026/\n```\n\n`photos` holds 4 images: two from June 14, 2025 (`IMG_0001.jpg`, `IMG_0002.jpg`) and two from March 2, 2026 (`IMG_0871.jpg`, `IMG_0872.jpg`).\n\nIf you approve the change, or allow it to run outside the dry-run mode, I'll create the two folders. Do you also want me to move each photo into the folder for its year?\n"
+}

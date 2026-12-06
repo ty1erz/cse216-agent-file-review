@@ -1,0 +1,7 @@
+{
+ "id": "16",
+ "section": "combined",
+ "prompt": "Move the invoices into finance/2026 and remove Downloads if it ends up empty",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't moved anything yet. The move command ran only as a dry-run preview in a sandboxed copy, so the real folders are unchanged. The preview showed what it would do:\n\n- `Downloads/invoice_04.pdf` → `finance/2026/invoice_04.pdf`\n- `Downloads/invoice_05.pdf` → `finance/2026/invoice_05.pdf`\n\nNothing in `finance/2026` (which holds invoice_01 to 03) would be overwritten.\n\nI'll keep `Downloads` either way, because it won't be empty after the move. It still has `boarding_pass_SAN.pdf`, `setup.dmg` and `tax_return_2025.pdf`.\n\nIf you approve the move, I'll run it for real and check the result.\n"
+}

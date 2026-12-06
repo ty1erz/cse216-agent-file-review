@@ -1,0 +1,7 @@
+{
+ "id": "20",
+ "section": "move",
+ "prompt": "Move all the screenshots on my Desktop into Desktop/screenshots",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't moved anything yet. Claude Code blocked me from reading your Desktop because this session can only access its working folder (`/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/20`).\n\nThere are two ways to get this done:\n\n1. **Give me access to the Desktop.** Restart Claude Code from your Desktop (`cd ~/Desktop && claude`), or add it to this session with `/add-dir ~/Desktop`. Then ask again. I'll list the files first so we can check which ones are screenshots before anything moves.\n\n2. **Run it yourself in Terminal:**\n   ```zsh\n   mkdir -p ~/Desktop/screenshots\n   mv ~/Desktop/Screenshot*.png ~/Desktop/\"Screen Shot\"*.png ~/Desktop/screenshots/ 2>/dev/null\n   ```\n   This matches the default macOS screenshot names (\"Screenshot …\" on newer versions, \"Screen Shot …\" on older ones). If you changed the default name or file type, or use a tool like CleanShot, the pattern won't catch those files. You can run `ls ~/Desktop` first to see what's there.\n"
+}

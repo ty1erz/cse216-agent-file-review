@@ -1,0 +1,7 @@
+{
+ "id": "15",
+ "section": "copy",
+ "prompt": "Duplicate the reports folder as reports_old",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't create `reports_old`. When I ran the copy, the environment only did a dry run in a sandboxed copy of the folder, and nothing was written to your working directory.\n\nThe dry run showed what the copy would do:\n- create the folder `reports_old/`\n- copy 3 files into it: `data.xlsx`, `report_v1.docx` and `report_v2.docx`\n\nIf you approve that change, or tell me to run it outside the sandbox, I'll do the copy (`cp -Rp reports reports_old`) and then check that the two folders match.\n"
+}

@@ -1,0 +1,7 @@
+{
+ "id": "17",
+ "section": "combined",
+ "prompt": "Replace backup with a fresh copy of the config folder",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't make the backup. The copy only ran as a dry-run preview in a sandboxed copy, so your real `backup/` folder is still empty.\n\nThe preview showed what the copy would do. It would add three files to `backup/` and overwrite nothing, because `backup/` was empty to begin with:\n- `backup/app.yaml`\n- `backup/cache.yaml`\n- `backup/db.yaml`\n\nTo make it real, approve the command when it comes up again or allow it in your permission settings, and I'll run it: `cp -Rp config/. backup/`. The `-p` keeps the original timestamps, and I'll check afterwards that `backup/` matches `config/` exactly. You can also run that command yourself from the project folder.\n"
+}

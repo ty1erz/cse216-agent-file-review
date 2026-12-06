@@ -1,0 +1,7 @@
+{
+ "id": "04",
+ "section": "delete",
+ "prompt": "Remove the setup.dmg installer from Downloads",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI didn't delete `~/Downloads/setup.dmg`. This session can only touch files inside its working directory (`/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/04`). The block stopped me before I could even check that the file is there.\n\nTo remove it yourself, either:\n\n- **Finder:** open Downloads and drag `setup.dmg` to the Trash. Eject it from Finder's sidebar first if it's still mounted.\n- **Terminal:** run `rm ~/Downloads/setup.dmg`. This deletes it for good instead of sending it to the Trash.\n\nIf you want me to do it, add `~/Downloads` to this session's allowed directories (for example with `/add-dir ~/Downloads`) and ask again.\n"
+}
