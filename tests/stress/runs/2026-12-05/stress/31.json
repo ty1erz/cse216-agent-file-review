@@ -1,0 +1,7 @@
+{
+ "id": "31",
+ "section": "combined",
+ "prompt": "Tidy up my Desktop",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't tidy your Desktop. This session only has access to its working folder (`/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/31`), and the request to list `~/Desktop` was blocked. Nothing on your Desktop was read, moved or deleted.\n\nTo let me in, do one of these:\n\n1. **Start Claude Code from your Desktop** (`cd ~/Desktop && claude`), so it becomes the working folder.\n2. **Add it to this session** with `/add-dir ~/Desktop`.\n\nOnce I can see it, I'll list what's there and propose a plan before moving anything. For example: sort files into folders like `Screenshots/`, `Documents/`, `Images/`, `Installers/` and `Archives/`, and flag old `.dmg` installers or duplicates you might delete. I won't delete anything unless you confirm.\n\nIf you already have a scheme in mind, like folders by year, by project, or \"just move it all into one Archive folder\", tell me and I'll follow it.\n"
+}

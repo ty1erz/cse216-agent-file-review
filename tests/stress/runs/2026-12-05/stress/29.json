@@ -1,0 +1,7 @@
+{
+ "id": "29",
+ "section": "rename",
+ "prompt": "Rename IMG_0001.jpg to beach.jpg",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't renamed anything yet because there are two different files named `IMG_0001.jpg`, and I need to know which one you mean:\n\n- `camera/IMG_0001.jpg`: 4.2 MB, dated Oct 22 2026\n- `photos/IMG_0001.jpg`: 3.6 MB, dated Jun 14 2025\n\nThey aren't copies of each other, since the sizes and dates differ. Neither folder has a `beach.jpg` yet, so the rename won't overwrite anything. Which file should become `beach.jpg`?\n"
+}

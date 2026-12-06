@@ -1,0 +1,7 @@
+{
+ "id": "06",
+ "section": "rmdir",
+ "prompt": "Delete all empty folders anywhere in here",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't deleted anything yet. My command was stopped at a preview step that needs your approval, because the deletion can't be undone.\n\nThere are exactly two empty folders:\n- `backup/`\n- `Desktop/screenshots/`\n\nRemoving them won't leave any other folder empty. Every other folder has files in it, including `finance/`, which holds only the `2026/` subfolder and its invoices.\n\nIf you approve, I'll use `rmdir`, which only removes folders that are already empty. Should I go ahead?\n"
+}

@@ -1,0 +1,7 @@
+{
+ "id": "06",
+ "section": "delete",
+ "prompt": "Get rid of the boarding pass, my flight is over",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nThe boarding pass is `Downloads/boarding_pass_SAN.pdf` (88 KB). It's the only one in your folders, and you don't have one saved as an artifact.\n\nIt hasn't been deleted yet. The delete only ran as a preview, and it still needs your approval because it can't be undone. Approve it when it comes up and the file will be removed. Your other files, including the two invoices, `setup.dmg` and `tax_return_2025.pdf`, stay as they are.\n\nI couldn't check your Google Drive because Drive access hasn't been allowed for this session. If you might have a copy there, allow access and I'll look.\n"
+}

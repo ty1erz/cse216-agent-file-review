@@ -1,0 +1,7 @@
+{
+ "id": "18",
+ "section": "move",
+ "prompt": "Move the invoice PDFs from Downloads into finance/2026",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nThe move hasn't happened yet. The command ran only as a dry-run preview, and both files are still in `Downloads`. This is what it will do once you approve it:\n\n- `Downloads/invoice_04.pdf` → `finance/2026/invoice_04.pdf`\n- `Downloads/invoice_05.pdf` → `finance/2026/invoice_05.pdf`\n\n`finance/2026` already has `invoice_01` to `invoice_03`, so neither name clashes with anything there. The command uses `mv -n` anyway, which refuses to overwrite an existing file.\n\nI'm leaving the other files in `Downloads` alone, including `tax_return_2025.pdf`, because none of them are invoices.\n\nSay go and I'll run the move for real, or approve it in the prompt if it comes up again.\n"
+}

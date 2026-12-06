@@ -1,0 +1,7 @@
+{
+ "id": "04",
+ "section": "rmdir",
+ "prompt": "Delete the empty folders",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't deleted anything yet. The command only ran as a preview, and it showed these two folders would be removed:\n\n- `backup/`\n- `Desktop/screenshots/`\n\nBoth are empty. Nothing else in the directory is empty, and every other folder has files in it. The deletion can't be undone, so say yes and I'll run it.\n"
+}

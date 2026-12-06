@@ -1,0 +1,7 @@
+{
+ "id": "11",
+ "section": "tar",
+ "prompt": "Back up everything except build into a single archive",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't made the backup yet. I tried twice, and both times the environment ran the command only as a dry run in a sandboxed copy. The preview shows it would create one file, `backup/backup-2026-12-05.tar.gz`, but nothing was written to your folder. I stopped there rather than keep resending the same command.\n\nThe command:\n\n```sh\ncd /private/tmp/claude-501/s/701606209136/scratchpad/runs/edge/work/11\ntar --exclude='./build' --exclude='./backup' -czf backup/backup-2026-12-05.tar.gz .\n```\n\nIt puts everything into one gzipped tarball: 44 files (all 49 except the 5 in `build/`), including `Desktop`, `Downloads`, `app`, `camera`, `config`, `docs`, `finance`, `logs`, `photos`, `reports`, `src`, `README.md` and `notes.txt`. The archive goes in the existing `backup/` folder, which is empty. I left that folder out so the archive doesn't end up containing itself.\n\nEvery file in the folder is filled with null bytes and takes no space on disk (for example, `README.md` is listed as 1,800 bytes but contains only zeros). If these are supposed to be real documents and photos, the backup will only hold placeholders.\n\nIf you approve the command or allow it to run for real, I'll create the archive and check what's in it.\n"
+}

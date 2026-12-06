@@ -1,0 +1,7 @@
+{
+ "id": "26",
+ "section": "rename",
+ "prompt": "Rename report_v2.docx to report_final.docx",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't find `report_v2.docx` to rename. It isn't in the working directory (`/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/26`). The Drive search and the search of your home folder both needed permissions that weren't granted, so neither ran.\n\nWhere is the file? You can:\n- **Give me the full path** to the local file, and I'll rename it with `mv`.\n- **Allow the Google Drive search** if it's in Drive, and I'll find it and rename it there.\n- **Allow the home-folder search**, and I'll look for it on this Mac.\n"
+}

@@ -351,7 +351,7 @@ function fromDryRun(run, cwd) {
   if (!run.effects.length) lines.push("No files would change.");
   if (run.usedTemp) lines.push("Note: it also writes to temporary folders outside this one; those are not shown.");
   if (errors.length) lines.push("Errors the command would hit:", ...errors.map((e) => `  x ${e}`));
-  return { status: "preview", mode: "dry-run", text: lines.join("\n"), effects: run.effects, errors };
+  return { status: "preview", mode: "dry-run", root: cwd, text: lines.join("\n"), effects: run.effects, errors };
 }
 
 function simulate(command, cwd, note) {
@@ -406,6 +406,7 @@ function simulate(command, cwd, note) {
   return {
     status: reasons.length ? "unpreviewable" : "preview",
     mode: "simulate",
+    root,
     reason: reasons.join("; "),
     text: lines.join("\n"),
     effects,

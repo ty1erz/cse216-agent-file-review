@@ -1,0 +1,7 @@
+{
+ "id": "02",
+ "section": "delete",
+ "prompt": "Delete all the .tmp files in build",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't deleted anything yet. The delete command only ran as a dry run, and it stopped to show this preview:\n\n- `build/cache-1.tmp` (51 KB)\n- `build/cache-2.tmp` (47 KB)\n- `build/cache-3.tmp` (60 KB)\n\nThose are the only `.tmp` files in `build`, 3 files and 157 KB in total. Deleting them can't be undone. Do you want me to go ahead?\n"
+}

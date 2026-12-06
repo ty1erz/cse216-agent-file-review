@@ -1,0 +1,2 @@
+{"time":"2026-12-06T00:26:23.062Z","cwd":"/private/tmp/claude-501/s/701606209136/scratchpad/runs/edge/work/01","command":"mkdir archive && ls -la","status":"preview","decision":"ask","effects":1,"text":"File change preview (dry run in a sandboxed copy of …/work/01)\nNEW FOLDER 1 folder\n  + archive/"}
+{"time":"2026-12-06T00:26:25.152Z","cwd":"/private/tmp/claude-501/s/701606209136/scratchpad/runs/edge/work/01","command":"ls -la","status":"skip","decision":"none","effects":0,"text":""}

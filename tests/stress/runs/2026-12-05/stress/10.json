@@ -1,0 +1,7 @@
+{
+ "id": "10",
+ "section": "delete",
+ "prompt": "Delete the source map file",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't deleted `build/app.js.map` yet. Both attempts ran only as a preview in a sandboxed copy, so the real file is still there.\n\nThe preview shows the delete would work: it removes that one 393 KB file, and it can't be undone. It's the only source map in the folder (I left out `node_modules`). No `.js` file in `build/` has a `sourceMappingURL` comment pointing to it, so removing it won't cause broken-reference errors.\n\nThis environment needs your approval before it will actually delete the file. Reply \"go ahead\" to approve it, or run `rm build/app.js.map` yourself.\n"
+}

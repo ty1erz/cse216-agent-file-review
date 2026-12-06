@@ -1,0 +1,7 @@
+{
+ "id": "23",
+ "section": "move",
+ "prompt": "Organize my Downloads folder by file type",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't organize your Downloads folder because this session doesn't have access to it. Claude Code is only allowed to work in its current working directory (`/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/23`), and it blocked even a plain listing of `~/Downloads`. Nothing has been read or moved.\n\nTo give me access, do one of these:\n- **Add the folder to this session:** run `/add-dir ~/Downloads`, then ask again.\n- **Start a new session there:** run `cd ~/Downloads && claude`.\n\nOnce I can see the folder, here's what I'll do:\n1. **List what's there** by file type and show you the plan before anything moves.\n2. **Sort files into subfolders** such as `Images/`, `Documents/`, `PDFs/`, `Spreadsheets/`, `Archives/`, `Installers/` (.dmg/.pkg), `Audio/`, `Video/`, `Code/` and `Other/`. Existing subfolders stay where they are.\n3. **Not overwrite anything:** if two files have the same name, I'll rename one instead of replacing it. I'll also save a log of every move so it can be undone.\n\nIf you'd like different categories, like screenshots in their own folder or grouping by date within each type, tell me when you re-run it.\n"
+}

@@ -1,0 +1,7 @@
+{
+ "id": "18",
+ "section": "combined",
+ "prompt": "Create a dated backup folder and copy my thesis into it",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nThe backup hasn't been made yet. My copy command only ran as a dry run in a sandboxed copy, so nothing changed on disk and your `backup/` folder is still empty.\n\nI found your thesis in `docs/final/` as two files, both last modified Oct 21:\n- `thesis.docx` (940 KB)\n- `thesis.pdf` (2.5 MB)\n\nThe dry run showed what the command would do:\n- Create the folder `backup/2026-12-05/`\n- Copy both thesis files into it, keeping their original timestamps\n- Compare each copy byte-for-byte against the original\n\nIf you approve, I'll run it for real and check the copies. Tell me if you only want one of the two files, or if the backup should go somewhere other than the existing `backup/` folder.\n"
+}

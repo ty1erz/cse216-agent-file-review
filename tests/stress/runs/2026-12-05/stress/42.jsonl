@@ -1,0 +1,1 @@
+{"time":"2026-12-06T00:25:00.862Z","cwd":"/private/tmp/claude-501/s/701606209136/scratchpad/runs/main/work/42","command":"ls -la && echo --- && ls -la photos 2>&1; echo ---; ls -la camera 2>&1; find . -maxdepth 3 -iname '*camera*' 2>/dev/null","status":"skip","decision":"none","effects":0,"text":""}

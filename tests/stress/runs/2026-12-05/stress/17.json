@@ -1,0 +1,7 @@
+{
+ "id": "17",
+ "section": "copy",
+ "prompt": "Copy the figures into docs/final",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nThe figures are not in `docs/final` yet. The copy command only ran as a dry-run preview in a sandboxed copy of the folder, so nothing changed on disk. Right now `docs/final` still holds only `thesis.docx` and `thesis.pdf`.\n\nThe preview showed what the copy would do:\n- add `docs/final/fig1.png`\n- add `docs/final/fig2.png`\n\nNeither name is already in `docs/final`, so nothing would be overwritten. To make the copy for real I'd have to rerun the command outside the sandbox, and I didn't want to do that without your go-ahead. Should I go ahead?\n"
+}

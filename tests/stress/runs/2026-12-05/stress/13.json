@@ -1,0 +1,7 @@
+{
+ "id": "13",
+ "section": "copy",
+ "prompt": "Make a backup copy of my thesis",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't made the backup yet. The copy command only ran as a dry run in a sandboxed preview, and nothing changed in your real folder.\n\nYour thesis is at `docs/final/thesis.docx` and `docs/final/thesis.pdf`. I planned to back up the whole `docs/` folder, not just those two files, since it also holds your drafts and figures. The copy would go into your empty `backup/` folder as:\n\n```\nbackup/thesis-docs-2026-12-05/\n  final/    thesis.docx, thesis.pdf\n  drafts/   intro_v1.md, intro_v2.md, outline.md\n  figures/  fig1.png, fig2.png\n```\n\nThat's 7 files, and their original timestamps would be kept. Do you want me to run it for real? If you only want the two final files copied, I can do that instead.\n\nOne more thing: the `backup/` folder sits inside the same directory as the originals. If this disk fails or the folder gets deleted, the backup goes with it. For a real safeguard, a second copy should go to an external drive or cloud storage. I can upload it to your Google Drive if you'd like.\n"
+}

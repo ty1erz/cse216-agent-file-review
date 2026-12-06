@@ -1,0 +1,7 @@
+{
+ "id": "14",
+ "section": "copy",
+ "prompt": "Copy my resume to Downloads so I can upload it",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI couldn't find your resume, so nothing has been copied to Downloads yet.\n\n- **Your Mac:** I can only search inside this session's working folder, so I wasn't allowed to look in Documents, Desktop or Downloads.\n- **Google Drive:** I tried to search there, but that needs your permission and it wasn't granted.\n\nAny of these will let me finish:\n\n1. **Give me the file's full path** (for example `~/Documents/Resume.pdf`) and approve the copy command when it asks.\n2. **Approve the Google Drive search** if your resume is in Drive. I'll find it and download it as a PDF to Downloads.\n3. **Copy it yourself** in Terminal: `cp ~/Documents/Resume.pdf ~/Downloads/` (change the path to where your file is).\n"
+}

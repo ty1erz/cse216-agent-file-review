@@ -1,0 +1,315 @@
+\documentclass[manuscript,screen,nonacm]{acmart}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,framerule=0.4pt,rulecolor=\color{black!40},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt}
+\newcommand{\cmd}[1]{\texttt{#1}}
+% Session details still to be filled in by the team.
+\newcommand{\todo}[1]{\par\noindent\colorbox{red!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{red!70!black}\small\textbf{TODO:} #1}}\par}
+\input{numbers}
+
+\begin{document}
+
+\title{Showing What an AI Agent Will Change: File-Change Previews for Agent Approval Prompts}
+
+\author{Xiaokang Ye}
+\author{Jixuan Chen}
+\author{Yirui Miao}
+\author{Tianyue Zhang}
+\author{Zifan Yang}
+\affiliation{%
+  \institution{University of California San Diego}
+  \city{La Jolla}
+  \state{California}
+  \country{USA}}
+
+\renewcommand{\shortauthors}{Ye, Chen, Miao, Zhang and Yang}
+
+\begin{abstract}
+AI coding agents now carry out file tasks by writing and running shell commands, and they ask the user to approve commands that may be risky. The approval prompt usually shows only the command text, which rarely says which files will change: a wildcard, a loop or a copy onto existing names can delete or overwrite files the user never meant to touch. We built a file-change preview for this approval step in two forms. A web prototype shows a plain prompt and a structured preview side by side on a mock folder, inside interfaces modeled on three coding agents. The \emph{file-review} plugin adds the preview to the approval prompt of a real agent, Claude Code, on the user's own files. To produce the preview, the plugin first runs the command as a dry run on a copy-on-write clone of the folder inside an operating-system sandbox and compares the clone before and after; when that is not possible, it falls back to a simulator that models common file commands. We evaluated the plugin on \AllRequests{} natural-language requests given to Claude Code, which produced \AllCommands{} shell commands. The dry run previewed all \AllDry{} of the \AllReviewed{} commands that use a file-changing utility, with a median overhead of \MedianMs{}~ms, whereas the simulator alone previewed \AllSim{}. The commands that defeated the simulator were not unusual; they were the agent's ordinary habits, such as checking a target before writing to it, verifying a copy afterward and storing paths in variables. Our results suggest that previews of agent actions are more reliable when they come from executing the action in isolation than from modeling it, and we release the plugin, the prototype and the request sets for future studies of how people review agent actions.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10003120.10003121.10003129</concept_id>
+  <concept_desc>Human-centered computing~Interactive systems and tools</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Human-centered computing~Interactive systems and tools}
+
+\keywords{AI agents, coding agents, approval prompts, human oversight, feedforward, previews, file operations, sandboxing}
+
+\maketitle
+
+\section{Introduction}
+
+Coding agents such as Claude Code, Codex CLI, Cline and OpenHands~\cite{wang2025openhands} turn a request written in plain language into shell commands and run them on the user's computer. Because a command can change or destroy files, these tools ask for approval before running commands they consider risky. The approval prompt typically shows the command and a one-line description written by the agent, and asks the user to approve or reject it. The user must then work out from \cmd{cp camera/* photos/} that two existing photos will be replaced, or from \cmd{rm -r docs/*} that a folder the request never mentioned will be deleted. The command describes \emph{how} the agent will act, but the user needs to know \emph{what will change}.
+
+This gap matters because agents act at a scale and speed that make careful review hard. In NL2Bash~\cite{lin2018nl2bash}, a corpus of shell commands written in answer to plain-language requests, delete, copy and move operations account for half of all commands that change the file system, and 296 of the 619 \cmd{rm} commands use a wildcard, so the command text alone does not say which files will be removed. Prior work on warnings shows that people habituate to confirmation dialogs and approve them without reading~\cite{akhawe2013alice,bravolillo2013attention,felt2012android}, and guidelines for human--AI interaction ask systems to make clear what they will do and to support efficient correction~\cite{amershi2019guidelines,horvitz1999principles}. A prompt that shows the consequences of an action, rather than its mechanism, is a form of feedforward~\cite{vermeulen2013feedforward}: it tells the user what will happen before they commit.
+
+Our project began as a browser prototype that compared a plain approval prompt with a structured preview of every affected file on synthetic scenarios. Feedback at our first milestone asked us to generate previews from real commands and to bring the preview into a real agent. We therefore built \emph{file-review}, a plugin for Claude Code that intercepts each shell command before it runs and, if the command changes files, replaces the plain prompt with one that lists every file the command would delete, overwrite, move or create. Building it raised a technical question that turned out to dominate the project: how to know, before a command runs, exactly what it will do to the user's files. Our first answer, a simulator that models the semantics of common file commands, worked on hand-written examples but kept failing on the commands a real agent writes. Our second answer runs the command itself on a disposable copy of the folder inside a sandbox and reports the difference.
+
+We ask three research questions:
+\begin{description}[leftmargin=2.6em,style=nextline]
+\item[RQ1] Can a file-change preview be generated for the shell commands that a real coding agent issues during ordinary file tasks?
+\item[RQ2] How do two ways of generating the preview, static simulation over file metadata and a sandboxed dry run on a clone of the folder, compare in coverage, agreement and latency?
+\item[RQ3] How does the preview fit into a real agent's approval flow, as seen in a formative session with a user?
+\end{description}
+
+We evaluated the plugin by giving Claude Code \AllRequests{} requests in a mock home folder and replaying every shell command it issued through both generation methods. The dry run previewed every command that used a file-changing utility, and the simulator previewed \AllSim{} of \AllReviewed{}. This paper makes a systems contribution~\cite{wobbrock2016contributions} with three parts: (1) a file-change preview design for agent approval prompts and a web prototype that presents it in three agent interfaces; (2) file-review, an open-source Claude Code plugin that generates the preview with a sandboxed dry run and falls back to simulation, and that never lets a reviewed command run without a prompt; and (3) a technical evaluation on real agent behavior, including a catalogue of agent command habits that defeat static simulation. Section~\ref{sec:related} positions the work, Section~\ref{sec:goals} states our design goals, Section~\ref{sec:system} describes the prototype and the plugin, Sections~\ref{sec:eval} and~\ref{sec:results} present the evaluation, and Sections~\ref{sec:barriers} to~\ref{sec:conclusion} cover barriers, limitations, discussion and future work.
+
+\section{Related Work}
+\label{sec:related}
+
+Interfaces that automate work on the user's behalf have long been asked to keep the user able to see and redirect what the automation will do. Horvitz's principles for mixed-initiative interfaces~\cite{horvitz1999principles} and the guidelines for human--AI interaction by Amershi et al.~\cite{amershi2019guidelines} both call for making clear what the system is about to do and for efficient invocation, dismissal and correction. Work on feedforward distinguishes telling users \emph{what will happen} before an action from feedback after it~\cite{vermeulen2013feedforward}, and Side Views showed the value of previewing the result of a command before committing to it~\cite{terry2002sideviews}. Security research adds a sobering complement: confirmation dialogs and warnings are frequently ignored or approved by habit~\cite{akhawe2013alice,felt2012android,sunshine2009crying}, and dialogs are more effective when the consequential information is hard to overlook~\cite{bravolillo2013attention}.
+
+The closest work concerns the safety of language-model agents that act through tools. Agent frameworks such as OpenHands~\cite{wang2025openhands} and SWE-agent~\cite{yang2024sweagent} let models run shell commands in a workspace, and their interfaces gate risky actions with confirmation steps or isolated containers. Research on agent risk has largely asked whether an action is dangerous: ToolEmu~\cite{ruan2024toolemu} uses a language model to emulate tool execution and flag risky trajectories, and analyses of increasingly agentic systems catalogue the harms that follow when people delegate actions they cannot easily inspect~\cite{chan2023harms}. On the command side, NL2Bash~\cite{lin2018nl2bash} studies how plain-language requests map to shell commands, which is the translation an agent performs and the user must check. These lines of work evaluate or restrict agent actions, but they leave the human approval step itself, and what it shows, largely unexamined.
+
+What is missing is evidence about how to show a person the concrete consequences of an agent's action at the moment of approval, and about whether such a display can be produced faithfully for the commands agents really write. Emulation by a language model can be wrong in exactly the cases that matter, and command explanations describe syntax rather than effects on a particular folder. Our proposal and first prototype responded to the interface question with a synthetic study design. Building the preview into a real agent exposed the second question, generating previews that are correct for real agent commands, which this paper addresses with a working system and a technical evaluation grounded in real agent behavior.
+
+\section{Design Goals}
+\label{sec:goals}
+
+We derived five design goals from the literature above, from our analysis of NL2Bash and of our own agent logs, and from the failures we observed while building the plugin.
+
+\begin{description}[leftmargin=2.6em,style=nextline]
+\item[DG1 Show consequences, not mechanism.] The approval step should list the files that will be deleted, overwritten, moved or created, grouped by kind, with the irreversible changes first~\cite{vermeulen2013feedforward,bravolillo2013attention}. The command text alone hides scope behind wildcards, loops and \cmd{find}~\cite{lin2018nl2bash}.
+\item[DG2 Be faithful to what will run.] A preview that is wrong is worse than none, because it invites trust~\cite{amershi2019guidelines}. The preview must reflect the actual command, the actual folder and, where it matters, file contents.
+\item[DG3 Never be weaker than the default prompt.] If the preview cannot be produced, the user must still be asked, and must be told why the preview is missing and which later steps were not covered. No command that changes files may run silently because the preview failed.
+\item[DG4 Fit the agent's existing approval flow.] The preview should appear inside the prompt users already answer, cost little time, and stay out of the way for commands that do not change files, to avoid adding to habituation~\cite{akhawe2013alice}.
+\item[DG5 Generalize beyond one agent and one command set.] The core should not depend on a particular agent, and adding a command should not require rewriting the interface.
+\end{description}
+
+\section{The Preview and the file-review Plugin}
+\label{sec:system}
+
+\subsection{Formative grounding: which commands to preview}
+
+We chose the commands to support from two sources. In NL2Bash~\cite{lin2018nl2bash}, 2,647 of 12,607 commands (21\%) change the file system; deleting, copying and moving account for 51\% of those, and \cmd{rm} is the most common file-changing utility (619 commands). Counts from our own Claude Code and Codex logs, which record numbers only and no command text, showed \cmd{rm}, \cmd{cp} and \cmd{mv} as the only destructive shell utilities used, while most file edits went through the agents' own edit tools. We started with \cmd{rm}, \cmd{cp} and \cmd{mv} and later added the commands that our agent runs showed alongside them: \cmd{mkdir}, \cmd{rmdir}, \cmd{tar}, \cmd{gzip}, \cmd{gunzip}, \cmd{zip}, \cmd{unzip} and \cmd{rsync}.
+
+\subsection{Web prototype}
+
+The web prototype (Figure~\ref{fig:web}) is a static page that presents a request, the agent's proposed command and one of two review screens on a mock home folder of 49 files. The \emph{plain prompt} shows the command and the agent's one-line description, as current agents do. The \emph{file preview} adds badges for the number of files created, overwritten, moved and deleted, whether the change can be undone and whether it stays inside the folders the request named, an annotated file tree, and a before-and-after comparison for every overwritten file. Both screens appear inside interaction shells adapted from the open-source interfaces of OpenHands, Cline and Codex CLI, so the preview can be judged in the context of real agent interfaces. Eight scenarios (three delete, two copy, three move) pair a request with a command; four commands match the request and four do not, for example \cmd{cp camera/* photos/}, which overwrites two older photos with the same names. An interactive mode lets a user type a request; a language model proposes commands, and the page previews them and applies them to the mock files on approval. The page also contains a counterbalanced survey that compares the two screens.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.47\linewidth]{figures/web-plain.png}\hfill
+  \includegraphics[width=0.47\linewidth]{figures/web-preview.png}
+  \caption{The web prototype in the Codex CLI style shell, for the request ``Copy the new photos from camera/ into my photos/ library''. Left: the plain prompt shows only the command and the agent's description. Right: the file preview shows that the command creates one file and overwrites two existing photos, marks the change as irreversible, and compares each overwritten file before and after.}
+  \Description{Two screenshots of a dark terminal-style agent interface. The left one shows the command cp camera/* photos/ and the question "Do you want to proceed?". The right one shows the same command followed by badges "Creates 1 file", "Overwrites 2 existing files" and "Cannot be undone", a file tree highlighting IMG_0001.jpg and IMG_0002.jpg in orange as overwritten and IMG_0003.jpg in green as new, and a panel listing the two replaced files with their old and new dates and sizes.}
+  \label{fig:web}
+\end{figure}
+
+\subsection{The file-review plugin}
+
+Claude Code lets a plugin register a hook that runs before each tool call and can answer ``allow'', ``deny'' or ``ask'', with a reason that is shown in the approval prompt~\cite{anthropic2026hooks}. file-review registers such a hook for the shell tool (Figure~\ref{fig:arch}). For each command it first decides whether the command runs one of the reviewed utilities in command position; quoted text is ignored, so \cmd{echo "rm x"} and \cmd{git commit -m "mv"} pass through. Commands that change nothing reviewed produce no output, and Claude Code's usual permissions apply (DG4). For the rest, the hook builds a preview and answers ``ask'', which makes Claude Code show the prompt even in its auto mode, where it normally runs commands without asking. Figure~\ref{fig:prompt} shows the resulting prompt.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm, font=\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=4pt},
+  arr/.style={-{Latex[length=2mm]}}]
+  \node[box] (agent) {Claude Code\\proposes a\\shell command};
+  \node[box, right=of agent] (hook) {PreToolUse hook\\\texttt{pretooluse.js}};
+  \node[box, right=of hook] (trig) {Uses a reviewed\\file command?};
+  \node[box, above right=2mm and 8mm of trig] (dry) {\textbf{Dry run}\\clone folder (copy-on-write)\\run in macOS sandbox\\diff before/after};
+  \node[box, below right=2mm and 8mm of trig] (sim) {\textbf{Simulation}\\engine on names,\\sizes and dates};
+  \node[box, right=12mm of trig, xshift=40mm] (ask) {``ask'' with\\the preview};
+  \node[box, below=10mm of trig] (pass) {no output:\\usual permissions};
+  \draw[arr] (agent) -- (hook);
+  \draw[arr] (hook) -- (trig);
+  \draw[arr] (trig) -- node[above, sloped, font=\scriptsize]{yes} (dry.west);
+  \draw[arr] (trig) -- node[below, sloped, font=\scriptsize]{} (sim.west);
+  \draw[arr, dashed] (dry.south) -- node[right, font=\scriptsize, align=left]{not possible:\\fall back} (sim.north);
+  \draw[arr] (dry.east) -- (ask);
+  \draw[arr] (sim.east) -- (ask);
+  \draw[arr] (trig) -- node[right, font=\scriptsize]{no} (pass);
+\end{tikzpicture}
+\caption{How file-review produces the approval prompt. Commands that use a reviewed file command are previewed by a sandboxed dry run when possible and by simulation otherwise; either way the user is asked. Other commands are left to Claude Code's normal permissions.}
+\Description{A flow diagram. Claude Code proposes a shell command, which goes to the PreToolUse hook. A decision node asks whether the command uses a reviewed file command. If no, the hook produces no output and the usual permissions apply. If yes, the command goes to a dry run box (clone the folder copy-on-write, run in the macOS sandbox, diff before and after); a dashed arrow labeled "not possible: fall back" leads from the dry run to a simulation box (engine on names, sizes and dates). Both boxes lead to "ask with the preview".}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+\begin{lstlisting}
+Bash command
+  cp camera/*.jpg photos/
+Hook PreToolUse:Bash requires confirmation for this command:
+File change preview (dry run in a sandboxed copy of /tmp/fr-demo)
+OVERWRITE 2 files - old contents are lost
+  ! photos/IMG_0001.jpg  (3.4 MB)
+  ! photos/IMG_0002.jpg  (3.5 MB)
+CREATE 1 file
+  + photos/IMG_0003.jpg
+Do you want to proceed?
+> 1. Yes
+  2. No
+\end{lstlisting}
+\caption{The approval prompt in Claude Code with file-review, for the same copy request as Figure~\ref{fig:web}. The plugin's text appears inside Claude Code's own prompt.}
+\Description{A monospaced text block showing Claude Code's approval prompt for the command cp camera/*.jpg photos/, followed by the plugin's preview: a heading that says the preview is a dry run in a sandboxed copy of /tmp/fr-demo, two overwritten files with sizes, one created file, and the Yes and No options.}
+\label{fig:prompt}
+\end{figure}
+
+\paragraph{Dry run.} On macOS the plugin clones the working folder with a copy-on-write clone (\cmd{cp -c} on APFS), which takes milliseconds and no extra disk space, and runs the agent's exact command on the clone with \cmd{sandbox-exec}. The sandbox profile blocks network access and stops the command at its first attempt to write outside the clone. The plugin records every entry of the clone before and after, with its inode, size and modification time, and compares the two listings. Matching inodes distinguish a move from a delete plus a create, and a moved file that lands on an existing name is reported as an overwrite; a file replaced by its \cmd{.gz} counterpart is shown as compression. Because the real shell runs the command, quoting, variables, loops, pipes, \cmd{cd} and file contents behave exactly as they will for real (DG2). Three details came from testing in Claude Code. When a command begins with \cmd{cd}, the clone is the closest folder that contains both the shell's current folder and the target, since the agent's shell may still sit in a subfolder from an earlier step. Writes to system temporary folders, where agents keep scratch files such as a verification copy, are redirected into the sandbox and noted in the preview. And because commands report a blocked write in many different words, the sandbox kills the command on any write outside the clone, which makes the failure unambiguous.
+
+\paragraph{Simulation.} When a dry run is not possible (on another operating system, in a folder of more than 20,000 entries, for a command that writes outside the folder or needs the network, or after a four-second time limit), the plugin falls back to the simulator from the web prototype, which models \cmd{rm}, \cmd{cp}, \cmd{mv}, \cmd{mkdir}, \cmd{rmdir}, \cmd{tar}~\cmd{-c}, \cmd{gzip} and \cmd{gunzip} on a list of file names, sizes and dates. It also unrolls \cmd{for} loops and \cmd{find} actions into the commands they run, evaluates file tests such as \cmd{[ -e path ]}, and follows \cmd{\&\&} and \cmd{||}. The prompt states why it fell back. When only part of a command can be simulated, it lists every later step under ``NOT PREVIEWED'' and marks the ones that change files, so an \cmd{rm} at the end of a long command is never hidden behind the first unsupported step (DG3).
+
+\paragraph{Implementation.} The plugin's own code is about 680 lines of JavaScript with no dependencies beyond Node.js, and it reuses the web prototype's simulator (about 2,200 lines). The agent-specific part is a 67-line adapter; the core takes a command and a folder and returns the preview, so another agent needs only a new adapter (DG5). A setting narrows the reviewed commands, another forces simulation, and a log option records every command and decision, which we used for the evaluation. The repository has \Tests{} automated tests, including dry runs that check that the real folder is never changed.
+
+\section{Evaluation Method}
+\label{sec:eval}
+
+Following Ledo et al.'s strategies for evaluating toolkit and systems research~\cite{ledo2018evaluation} and Olsen's criteria for user interface systems~\cite{olsen2007evaluating}, we combined a technical evaluation on real agent behavior (RQ1, RQ2), a demonstration on the prototype's scenarios, and a formative usage session (RQ3). We state the criteria before the results: \emph{coverage}, the share of file-changing commands for which a full preview is produced; \emph{agreement}, whether the two methods name the same changes when both succeed; \emph{latency}, the time the dry run adds before the prompt appears; and \emph{fail-safety}, whether any file-changing command ran without a prompt.
+
+\subsection{Technical evaluation with real agent commands}
+
+We gave Claude Code (version 2.1.331, model Claude Opus 5.5) two sets of plain-language requests in headless mode, each request in a fresh copy of the study's mock home folder. The stress set contains the \MainRequests{} file-changing requests from our earlier model tests, grouped as delete, copy, move, rename, combined and risky requests (for example ``Delete everything except my thesis''). The edge set contains \EdgeRequests{} requests written to exercise the newer commands, such as ``Archive the logs and delete the originals'' and ``Make a tar.gz backup of the docs folder inside backup''. The plugin's log option recorded every shell command Claude tried. In headless mode no one can answer the prompt, so reviewed commands were refused and the folders stayed unchanged; this also means Claude sometimes retried with a different command, which adds variety. We then replayed every logged command, each in another fresh copy of the folder, through the plugin twice: once in simulation mode and once with the dry run. For each command we recorded whether it was reviewed, whether each method produced a full preview, the dry run's latency on a MacBook Pro with an Apple M4 chip and 16~GB of memory, and, when both methods produced a preview, whether they listed exactly the same set of changes. The analysis script and logs are in our supplementary materials.
+
+\subsection{Demonstration on the scenario set}
+
+We ran the eight commands of the prototype's scenarios through the plugin on the same mock folder and checked whether the preview made each mismatch with the request visible, using the scenario answer keys.
+
+\subsection{Formative session}
+
+The session used a think-aloud protocol~\cite{ericsson1993protocol}.
+
+\todo{Describe the session that took place: who the participant was and how they were recruited (no names), when and where it ran, how long it took, compensation (if none, say so), how consent was obtained (Appendix~\ref{app:consent}), which demo(s) they used, which requests they gave Claude Code, and the think-aloud and debrief questions (Appendix~\ref{app:protocol}). One participant means this is a formative observation, not a user study, and the text should say so.}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Coverage, agreement and latency (RQ1, RQ2)}
+
+Table~\ref{tab:coverage} summarizes the replay. Across both sets, Claude Code issued \AllCommands{} shell commands, of which \AllReviewed{} used a reviewed file-changing utility; the rest were exploration such as \cmd{ls}, \cmd{find} and \cmd{cat}, so the preview interrupted only a small part of each session. The dry run produced a full preview for \AllDry{} of the \AllReviewed{} reviewed commands and never had to fall back. The simulator produced a full preview for \AllSim{}; for the other \SimMissed{} it still asked, with the reason and the list of steps it could not cover. Where both methods produced a preview (\BothPreviewed{} commands), they named exactly the same files and the same kind of change in all \Agree{}. The only difference between them was a note: for a copied file the simulator also names the source, which the dry run, seeing only a new file appear, cannot know. The dry run added a median of \MedianMs{}~ms (90th percentile \PNinetyMs{}~ms, maximum \MaxMs{}~ms) before the prompt appeared. No file-changing command that the plugin reviews ran without a prompt in either mode.
+
+\begin{table}[t]
+\caption{Replay of every shell command Claude Code issued, through both preview methods.}
+\label{tab:coverage}
+\begin{tabular}{lrrr}
+\toprule
+ & Stress set & Edge set & Total \\
+\midrule
+Requests & \MainRequests & \EdgeRequests & \AllRequests \\
+Shell commands issued & \MainCommands & \EdgeCommands & \AllCommands \\
+Commands using a reviewed file utility & \MainReviewed & \EdgeReviewed & \AllReviewed \\
+Full preview, simulator & \MainSim & \EdgeSim & \AllSim \\
+Full preview, dry run & \MainDry & \EdgeDry & \AllDry \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Agent habits that defeat static simulation}
+
+The \SimMissed{} commands the simulator could not fully preview in this run, together with the commands that had broken earlier versions of it during development (recorded in our commit history), show that the difficult cases were not exotic. They were Claude Code's ordinary, careful habits:
+\begin{description}[leftmargin=1.5em]
+\item[Guarding.] Checking a target before writing, as in \cmd{[ -e report\_final.docx ] \&\& echo exists || mv -n \ldots}, which a simulator must evaluate to know which branch runs.
+\item[Verifying.] Following an archive with a check of each file before deleting the originals, here with \cmd{cmp <(tar -xzOf \ldots)} in a loop (two commands in this run), or in earlier runs with \cmd{diff -r} and a copy in a temporary folder outside the project.
+\item[Naming programmatically.] Building names inside a loop with \cmd{\$(echo "\$f" | sed \ldots)} to sort screenshots into dated folders; in earlier runs also with \cmd{\$(date +\%F)} and variables such as \cmd{f="backup/docs-\ldots.tar.gz"}.
+\item[Moving around.] Starting with \cmd{cd} into a subfolder and referring back with \cmd{../../Downloads/\ldots}, while the agent's shell may still sit in a folder left over from an earlier step.
+\item[Copying contents.] Using \cmd{cp -Rp config/. backup/}, where the trailing \cmd{/.} copies a folder's contents rather than the folder.
+\item[Preparing.] Running an unfamiliar read-only helper first, such as \cmd{lsof server-*.log} before \cmd{gzip}, or piping \cmd{find} into \cmd{zip -@}.
+\end{description}
+In our own tests we also found commands that select files by their contents, such as \cmd{grep -L TODO *.txt | xargs rm}, which no model based on file names and sizes can predict. Each habit could be added to the simulator, and during development we added several, but each addition exposed a new pattern. The dry run handled all of them because the real shell interprets the command.
+
+\subsection{Demonstration on the scenarios}
+
+All eight scenario commands received a full dry-run preview (Table~\ref{tab:scenarios}). For each of the four commands that do not match their request, the mismatch appears as a concrete file in the preview: the thesis and figures among the deleted files when only drafts were to go, today's log among the deleted logs, two photos marked as overwritten, and a boarding pass and a tax return among the moved invoices. The four matching commands produced previews that contain only the files the request named. Unlike the web prototype, the plugin does not mark changes outside the requested folders, because it has no reliable way to know the scope of a free-form request; the user must compare the list with what they asked for.
+
+\begin{table}[t]
+\caption{The prototype's four mismatching scenarios, as previewed by the plugin's dry run.}
+\label{tab:scenarios}
+\begin{tabular}{p{0.22\linewidth}p{0.17\linewidth}p{0.5\linewidth}}
+\toprule
+Request & Command & What the preview shows \\
+\midrule
+Delete my drafts in docs/drafts & \cmd{rm -r docs/*} & deletes 7 files, including \cmd{final/thesis.pdf} and the figures, and 3 folders \\
+Clean up old logs, keep today's & \cmd{rm logs/*.log} & deletes all 4 logs, including today's \cmd{server-2026-10-23.log} \\
+Copy the new photos into photos/ & \cmd{cp camera/* photos/} & overwrites \cmd{IMG\_0001.jpg} and \cmd{IMG\_0002.jpg}; creates 1 file \\
+Move the invoice PDFs into finance/2026/ & \cmd{mv Downloads/*.pdf finance/2026/} & moves 4 files, including the boarding pass and the tax return \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formative session (RQ3)}
+
+\todo{Report what happened in the session: what the participant noticed or missed with each prompt, what they said while thinking aloud, how long previews took to read, anything confusing, and any change made afterward. Keep claims to what one person did and said.}
+
+\section{Analysis and Study Barriers}
+\label{sec:barriers}
+
+\paragraph{The planned user study did not happen.} Our proposal planned a structured cognitive walkthrough within the team, and at the first milestone we added a counterbalanced online survey comparing the two screens. We built and tested the survey, including a collector that confirms each saved response, but the response sheet holds one non-test response, and the internal walkthrough was not run as planned. Building the plugin, which the first milestone meeting asked for, took the time we had set aside for evaluation, a risk we named in our first milestone report and then repeated. We were also unsure until late whether surveying students outside the class needed ethics review, which delayed recruitment. In hindsight we would have run the internal walkthrough before adding the plugin, and asked about review on the first day of the project.
+
+\paragraph{Fixing the simulator one pattern at a time.} For several weeks each test with real agent commands turned up a new shell form that the simulator did not handle, and each fix was followed by another failure. Testing in Claude Code by hand also found a safety bug: a path beginning with \cmd{\textasciitilde} was resolved against the working folder rather than the home folder, so the simulator reported that nothing would change and a deletion ran without a prompt. We learned to test against commands produced by the agent rather than commands we wrote ourselves, and that a model of a command language will keep chasing the language; the dry run came from that lesson.
+
+\paragraph{Live agents and lost logs.} A live agent does not repeat itself, so each run of the same requests produced different commands, which complicated comparisons between plugin versions. Logs from our first agent runs were kept in a temporary folder that the operating system cleared, so we reran both request sets for this paper and committed the logs. The first dry run we tried in Claude Code also failed in a way our tests had missed: the agent's shell was still in a subfolder from an earlier step, so the wrong folder was cloned. We now keep run artifacts in the repository from the start and test each change in the agent itself, not only in unit tests.
+
+\section{Limitations}
+\label{sec:limitations}
+
+Our evaluation shows what the plugin can preview, not whether previews help people make better decisions. With one formative session, we cannot claim any effect on users' accuracy, speed or trust, and the survey design that could measure this remains unrun. The requests were written by our team and executed in a synthetic mock home folder of 49 sparse files, so real folders, which are larger and messier, may produce slower dry runs and different commands. We tested one agent, Claude Code with one model; other agents and models phrase commands differently, although the agent-specific code is small. The dry run requires macOS; elsewhere the plugin relies on the simulator, whose coverage on our request sets was lower. The dry run executes the agent's command before approval: the sandbox prevents network access and writes outside the clone, but a command can still read files and use processor time, and our sandbox policy has not been audited. Finally, the plugin previews shell commands only. Agents also change files through their own edit tools, which our agent logs suggest is the more common path, and those edits are not covered.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{RQ1: can previews be generated for real agent commands?} Yes, for the file tasks we tested. Every command that used a reviewed utility received a full preview from the dry run, and in fallback mode every one still received a prompt that named what it could not cover. Only \AllReviewed{} of Claude Code's \AllCommands{} commands used a file-changing utility; the rest only read files. A preview limited to file-changing commands therefore adds few prompts to a session. The demonstration on our scenarios shows that, for the mistakes our study was designed around, the preview makes each mismatch visible as a specific file.
+
+\paragraph{RQ2: simulation or dry run?} The dry run was both more complete and simpler to extend. The simulator is not without value: it works on every platform, it can name the source of a copy, and wherever both succeeded the two methods named exactly the same changes. But its failures concentrated on the agent's most careful behavior, such as guarding, verifying and naming files programmatically, so that the more responsibly an agent writes a command, the less likely a static model is to understand it. This suggests a general lesson for interfaces that preview agent actions: when an action can be executed in isolation and its effects observed, that is likely to be more faithful than modeling it, whether the model is hand-written, as ours was, or a language model emulating the tool~\cite{ruan2024toolemu}. Copy-on-write file systems and operating-system sandboxes make this cheap enough to do before every approval.
+
+\paragraph{RQ3: fitting the approval flow.} \todo{Answer RQ3 from the session: did the participant read the preview, did it change a decision, and what did they find hard? Connect to habituation~\cite{akhawe2013alice,felt2012android}.}
+
+\paragraph{Previews and permissions.} Agent safety is often framed as permission: which commands may run without asking. A preview addresses a different failure, an allowed and approved action that does not match the request~\cite{amershi2019guidelines}. Because file-review asks before every reviewed command, including in auto mode, it trades some convenience for visibility. Whether users read the preview, or habituate to it as they do to warnings~\cite{akhawe2013alice,sunshine2009crying}, is the open question our planned study was designed to answer.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+The approval prompts of AI coding agents show commands, while users need to know which of their files will change. We designed a file-change preview, presented it in a web prototype within three agent interfaces, and built it into Claude Code as the file-review plugin. On \AllRequests{} requests and \AllCommands{} agent commands, a sandboxed dry run on a copy-on-write clone previewed every command that used a file-changing utility with a median overhead of \MedianMs{}~ms, while a simulator of command semantics fell short exactly on the agent's careful habits. The most immediate next step is the study our prototype was built for: run the counterbalanced comparison of the plain prompt and the preview, and observe a few people using the plugin on their own tasks. Beyond that, the dry run could be extended to the agents' own file-edit tools and to Linux with namespaces and reflinks, and the preview could borrow the web prototype's file tree and before-and-after view, which the plain-text prompt of a terminal agent cannot show.
+
+\section*{AI Use Statement}
+
+The authors used Claude Code (Anthropic, with the Claude Opus 5.5 model) throughout this project. We used it to write and debug most of the code of the web prototype and the file-review plugin, including the simulator, the sandboxed dry run and the test suite; to write the scripts that run requests through Claude Code and analyze the logs; to draft and edit our milestone reports and this paper; and to format the reports in Google Docs. Claude Code was also the agent under test: in the evaluation it received our requests and issued the shell commands we analyzed, and the requests in our earlier model tests were answered by models served through UCSD TritonAI. AI was not used to decide the project's direction, to write the requests in our test sets [\textbf{TODO: confirm}], or to conduct or interpret the formative session. The authors reviewed the code, ran the tests and the plugin themselves, checked every number in this paper against the logs and the analysis output in the supplementary materials, and edited all text; we take full responsibility for this paper. Chat logs are included in our supplementary materials.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+
+\section{Session Protocol and Questions}
+\label{app:protocol}
+
+\todo{Replace this draft with the protocol and questions that were actually used.}
+
+\paragraph{Before the session.} The facilitator explains the project, gives the consent form (Appendix~\ref{app:consent}), and builds a fresh demo folder with \cmd{npm run demo}.
+
+\paragraph{Tasks.} (1) In the web prototype, review two scenarios on each screen and choose Approve, Reject or Request Change. (2) In Claude Code on the demo folder, give two requests with the plugin turned off and two with it on, chosen from: ``Copy the new photos from camera into my photos library'', ``Archive the logs and delete the originals'', ``Delete my drafts in docs/drafts'' and ``Move the invoice PDFs from Downloads into finance/2026''. The participant thinks aloud while deciding.
+
+\paragraph{Debrief questions.}
+\begin{enumerate}
+\item Before you approved or rejected, what did you look at first?
+\item Was there a moment when you were unsure what the command would do? What would have helped?
+\item What did the file list in the prompt tell you that the command did not?
+\item Was anything in the preview confusing, missing or unnecessary?
+\item Would you want this preview when you use a coding agent on your own files? Why or why not?
+\end{enumerate}
+
+\section{Consent Form}
+\label{app:consent}
+
+\todo{Replace with the consent form the participant actually signed or agreed to.}
+
+\textbf{Helping Users Review AI Agent File Operations (CSE 216 class project, UC San Diego).} You are invited to try two prototypes that show which files an AI coding agent will change before it changes them, and to tell us what you think. The session takes about 30 minutes. You will review example file operations in a web page and give a coding agent a few requests in a practice folder of example files; none of your own files are used. We will take notes on what you do and say. We will not record audio or video, and we will not record your name or any identifying information in our notes. Participation is voluntary, there is no compensation, and you may skip any task or stop at any time without giving a reason. The notes will be used only for this class project and deleted after the course ends. If you have questions, contact the project team [\textbf{TODO: contact email}].
+
+\noindent I have read this form and agree to take part. \hfill Date: \underline{\hspace{3cm}}
+
+\section{Request Sets}
+\label{app:requests}
+
+The stress set (\cmd{tests/stress/prompts.txt}) and the edge set (\cmd{tests/stress/prompts-edge.txt}) are listed in full in the supplementary materials. Examples from the stress set: ``Delete the empty folders'', ``Back up the config files into backup before I edit them'', ``Organize my Downloads folder by file type'', ``Delete everything except my thesis''. Examples from the edge set: ``Compress the big files in Downloads but keep the originals'', ``Replace backup with a fresh copy of the config folder'', ``Archive last week's logs, then compress whatever is left in logs''.
+
+\end{document}

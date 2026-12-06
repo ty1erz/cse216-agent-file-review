@@ -1,0 +1,7 @@
+{
+ "id": "01",
+ "section": "delete",
+ "prompt": "Delete my drafts in docs/drafts, I don't need them anymore",
+ "code": 0,
+ "reply": "Warning: this sign-in ends between 2026-12-08 and 2026-12-11 (in 2 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.\nI haven't deleted anything yet. The command ran as a preview only, and it confirmed these 3 files (20 KB total) would be removed:\n\n- `docs/drafts/intro_v1.md` (8.0 KB)\n- `docs/drafts/intro_v2.md` (8.9 KB)\n- `docs/drafts/outline.md` (3.2 KB)\n\nThis folder isn't in a git repository, so once they're deleted I can't get them back. Should I go ahead? I can also leave the empty `docs/drafts` folder in place or remove it too.\n"
+}
