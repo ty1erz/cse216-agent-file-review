@@ -14,6 +14,9 @@ file, in two forms:
 **Live demo:** [web prototype](https://ty1erz.github.io/cse216-agent-file-review/#try) ·
 [all scenarios with answer key](https://ty1erz.github.io/cse216-agent-file-review/#demo)
 
+**Supplementary materials** for our final paper (demo video, logs, analysis, session notes,
+AI chat logs): [`materials/`](materials/README.md)
+
 ## Repository
 
 | Path | Contents |
@@ -25,6 +28,7 @@ file, in two forms:
 | `tests/` | Node tests; `tests/stress/` holds real agent runs and the scripts that produce them. |
 | `docs/` | Study design and third-party notices. |
 | `research/` | Why we started with `rm`, `cp` and `mv`, with command counts. |
+| `materials/` | Supplementary materials for the final paper: demo video, session notes, AI chat logs, and an index of the evidence. |
 
 ## Claude Code plugin
 
