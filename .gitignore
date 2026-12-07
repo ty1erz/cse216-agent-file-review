@@ -6,3 +6,4 @@ survey/.clasp.json
 agent-proxy/.clasp.json
 .env
 .env.*
+submission/
