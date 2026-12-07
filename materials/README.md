@@ -16,6 +16,7 @@ Evidence for our CSE 216 (Fall 2026, UC San Diego) final paper, *Showing What an
 | Earlier model tests through UCSD TritonAI | [`tests/stress/plans.json`](../tests/stress/plans.json), [`plans-glm53.json`](../tests/stress/plans-glm53.json), [`generate_plans.py`](../tests/stress/generate_plans.py), [`replay.js`](../tests/stress/replay.js) |
 | Choice of reviewed commands (NL2Bash and agent command counts) | [`research/`](../research) |
 | Survey design and collector | [`docs/experiment-design.md`](../docs/experiment-design.md), [`survey/`](../survey) |
+| Online survey responses and trial-level data (de-identified) | [`survey-results.xlsx`](survey-results.xlsx) |
 | Formative session: facilitator's notes (in Chinese; no names recorded) | [`session-notes.pdf`](session-notes.pdf) |
 | AI chat logs (PDF), matching the paper's AI Use Statement | [`ai-logs/`](ai-logs) |
 | Earlier iterations of the system | Merged pull requests and commit history |
