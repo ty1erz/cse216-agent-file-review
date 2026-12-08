@@ -3,7 +3,7 @@ name: Publish prototype
 on:
   push:
     branches: [main]
-    paths: [prototype/**]
+    paths: [prototype/**, materials/demo-video.mp4, materials/video.html, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Add the demo video page
+        run: |
+          mkdir -p _site
+          cp -R prototype/. _site/
+          mkdir -p _site/video
+          cp materials/demo-video.mp4 _site/video/demo-video.mp4
+          cp materials/video.html _site/video/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: prototype
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
