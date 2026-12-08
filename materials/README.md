@@ -4,7 +4,7 @@ Evidence for our CSE 216 (Fall 2026, UC San Diego) final paper, *Showing What an
 
 | Item | Where |
 |---|---|
-| Demo video (3 min): the web prototype, then a real Claude Code session with the file-review plugin. The only edits are title cards, captions and three pauses that hold a preview on screen. | [`demo-video.mp4`](demo-video.mp4) |
+| Demo video (3 min): the web prototype, then a real Claude Code session with the file-review plugin. The only edits are title cards, captions and three pauses that hold a preview on screen. | Watch online: https://ty1erz.github.io/cse216-agent-file-review/video/ (file: [`demo-video.mp4`](demo-video.mp4)) |
 | Web prototype (live) | https://ty1erz.github.io/cse216-agent-file-review/ and [`prototype/`](../prototype) |
 | file-review plugin: hook, dry run, simulation | [`integrations/`](../integrations) |
 | Automated tests (77) | [`tests/`](../tests); run `node --test` |
